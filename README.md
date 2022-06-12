@@ -1,3 +1,3 @@
 # KArAr-Data-Processing
 
-This repository is for code that does data processing, analysis, format conversion, etc for the KArAr project. 
+This repository is for data processing, analysis, format conversion code for the KArAr project. 
