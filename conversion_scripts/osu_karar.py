@@ -286,14 +286,12 @@ while "</ArArModel>" not in line:
 ## do we need to add columns for internal and external sigma on the site age? 
                     # samp.update(age_one_sigma= [value[1]])
                     # speci.update(age_one_sigma= [value[1]])
-#                elif "preferredAgeSigmaInternal=" in value:
-# Skipping for now
-#                    value=value.split('"')
-#                    site.update(age_one_sigma_internal= [value[1]])
-#                elif "preferredAgeSigmaExternal=" in value:
-# Skipping for now
-#                    value=value.split('"')
-#                    site.update(age_one_sigma_external= [value[1]])
+                elif "preferredAgeSigmaInternal=" in value:
+                    value=value.split('"')
+                    site.update(age_one_sigma_internal= [value[1]])
+                elif "preferredAgeSigmaExternal=" in value:
+                    value=value.split('"')
+                    site.update(age_one_sigma_external= [value[1]])
                 elif "preferredAgeType=" in value:
                     value=value.split('"')
                     site.update(age_method= [value[1]])
