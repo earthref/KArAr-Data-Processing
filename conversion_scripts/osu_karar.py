@@ -46,7 +46,6 @@ def getSteps(ageType):
         parts=line.split('"')
         steps=steps+parts[1]+":"
         line = f.readline()
-        print("line=",line)
     steps=steps[:-1]  # remove ending colon"
     return(steps)
 
@@ -59,10 +58,8 @@ def experParser(line):
     global exper_num
 
     exper_num+=1
-    print("Line in experParser:\n",line)
     splitline = line.split('" ')
     for value in splitline:
-        print(value)
         if "experimentIdentifier=" in value:
             value=value.split('"')
             exper.update(experiment= [value[1]])
@@ -111,9 +108,6 @@ def experParser(line):
                 exper.update(software_packages= [value[1]])
         elif "dataReductionSoftware=" in value:
             value=value.split('"')
-            print(exper.keys())
-            print(exper)
-            print(exper['software_packages'])
             if "software_packages" in exper.keys():
                 exper.update(software_packages= [exper['software_packages'][0] + ":" + value[1]])
             else:
@@ -132,11 +126,9 @@ def ageParser(f,line):
 #    row={"age_unit" : "Ma", "quality" : "g", "software_packages" : exper.get("software_packages"), "experiment" : exper.get("experiment"), "specimen" : speci.get("specimen")}
     splitline = line.split('" ')
     for phrase in splitline:
-        print(phrase)
         phrase=phrase.split('="') 
         if "<Age" in phrase[0]:
             first=phrase[0].split(' ')
-            print("first",first)
             key=first[-1]
             value=[phrase[1]]
         elif '">\n' in phrase[1]:
@@ -149,20 +141,18 @@ def ageParser(f,line):
          
         model_key=exper_xml_karar[key]
         exper[model_key]=value
-        print(key,value)
+    return()
         
-def measParser(f,line):
+def measParser(f,line):   # irradiationName in XML not used.
     global meas
    
     row={"age_unit" : "Ma", "quality" : "g", "software_packages" : exper.get("software_packages"), "experiment" : exper.get("experiment"), "specimen" : speci.get("specimen")}
     skip=False
     splitline = line.split('" ')
     for phrase in splitline:
-        print(phrase)
         phrase=phrase.split('="') 
         if "<Measurement" in phrase[0]:
             first=phrase[0].split(' ')
-            print("first",first)
             key=first[-1]
             value=[phrase[1]]
         elif 'measurementDateTime' in phrase[0]:
@@ -180,21 +170,18 @@ def measParser(f,line):
             key=phrase[0]
             value=[phrase[1]]
          
-        print(key,value)
         if skip == False:
             model_key=meas_xml_karar[key]
             row[model_key]=value
         skip=False
-        
-#    print("row=",row)
+    if "blank_unit" not in row.keys(): row["blank_unit"] = "Not Specified"
+    if "intercept_unit" not in row.keys(): row["intercept_unit"] = "Not Specified"
     tmp_df=pd.DataFrame.from_dict(row)
     frames=[meas,tmp_df]
     meas=pd.concat(frames)
     
-#    print("TEMP",tmp_df)    
     return ()
 
-#     irradiationName in XML not used.
     
    
 print("start")
@@ -219,9 +206,9 @@ else:
     print("You must specify the OSU XML data file name with the -f flag.")
     exit()
 
+print("data_file=",data_file)
 f=open(data_file,"r")
 line = f.readline()
-print(line)
 if "<ArArModel " not in line:
     print("Unexpected data file format. Line:",line)
 cont={}
@@ -242,7 +229,6 @@ for key in meas_xml_karar.keys():
     meas_columns.append(meas_xml_karar.get(key))
 
 meas=pd.DataFrame(columns=meas_columns)
-print("meas=",meas)
 
 exper_xml_karar= {"weightedPlateau40Ar39ArRatio" : "weighted_plateau_40ar_39ar_ratio", "weightedPlateau40Ar39ArRatioSigma" : "weighted_plateau_40ar_39ar_ratio_sigma", "weightedPlateauAge" : "weighted_plateau_age", "weightedPlateauAgeSigma" : "weighted_plateau_age_sigma", "weightedPlateauAgeSigmaInternal" : "weighted_plateau_age_sigma_internal", "weightedPlateauAgeSigmaExternal" : "weighted_plateau_age_sigma_external", "weightedPlateauKCaRatio" : "weighted_plateau_k_ca_ratio", "weightedPlateauKCaRatioSigma" : "weighted_plateau_k_ca_ratio_sigma", "weightedPlateauMSWD" : "weighted_plateau_mswd", "weightedPlateauErrorMagnification" : "weighted_plateau_error_magnification", "weightedPlateauWidth" : "weighted_plateau_width", "weightedPlateauN" : "weighted_plateau_n", "totalGasFusion40Ar39ArRatio" : "total_gas_fusion_40ar_39ar_ratio", "totalGasFusion40Ar39ArRatioSigma" : "total_gas_fusion_40ar_39ar_ratio_sigma", "totalGasFusionAge" : "total_gas_fusion_age", "totalGasFusionAgeSigma" : "total_gas_fusion_age_sigma", "totalGasFusionAgeSigmaInternal" : "total_gas_fusion_age_sigma_internal", "totalGasFusionAgeSigmaExternal" : "total_gas_fusion_age_sigma_external", "totalGasFusionKCaRatio" : "total_gas_fusion_k_ca_ratio", "totalGasFusionKCaRatioSigma" : "total_gas_fusion_k_ca_ratio_sigma", "totalGasFusionN" : "total_gas_fusion_n", "normalIsochron40Ar39ArRatio" : "normal_isochron_40ar_39ar_ratio", "normalIsochron40Ar39ArRatioSigma" : "normal_isochron_40ar_39ar_ratio_sigma", "normalIsochronAge" : "normal_isochron_age", "normalIsochronAgeSigma" : "normal_isochron_age_sigma", "normalIsochronAgeSigmaInternal" : "normal_isochron_age_sigma_internal", "normalIsochronAgeSigmaExternal" : "normal_isochron_age_sigma_external", "normalIsochron40Ar36ArRatio" : "normal_isochron_40ar_36ar_ratio", "normalIsochron40Ar36ArRatioSigma" : "normal_isochron_40ar_36ar_ratio_sigma", "normalIsochronMSWD" : "normal_isochron_mswd", "normalIsochronErrorMagnification" : "normal_isochron_error_magnification", "normalIsochronConvergence" : "normal_isochron_convergence", "normalIsochronIterations" : "normal_isochron_iterations", "normalIsochronN" : "normal_isochron_n", "inverseIsochron40Ar39ArRatio" : "inverse_isochron_40ar_39ar_ratio", "inverseIsochron40Ar39ArRatioSigma" : "inverse_isochron_40ar_39ar_ratio_sigma", "inverseIsochronAge" : "inverse_isochron_age", "inverseIsochronAgeSigma" : "inverse_isochron_age_sigma", "inverseIsochronAgeSigmaInternal" : "inverse_isochron_age_sigma_internal", "inverseIsochronAgeSigmaExternal" : "inverse_isochron_age_sigma_external", "inverseIsochron40Ar36ArRatio" : "inverse_isochron_40ar_36ar_ratio", "inverseIsochron40Ar36ArRatioSigma" : "inverse_isochron_40ar_36ar_ratio_sigma", "inverseIsochronMSWD" : "inverse_isochron_mswd", "inverseIsochronErrorMagnification" : "inverse_isochron_error_magnification", "inverseIsochronConvergence" : "inverse_isochron_convergence", "inverseIsochronIterations" : "inverse_isochron_iterations", "inverseIsochronN" : "inverse_isochron_n"}
 
@@ -255,7 +241,6 @@ while "</ArArModel>" not in line:
         samp_num+=1
         splitline = line.split('" ')
         for value in splitline:
-            print(value)
             if "sampleID=" in value:
                 value=value.split('"')
                 site.update(site = [value[1]])
@@ -286,7 +271,6 @@ while "</ArArModel>" not in line:
         while "</PreferredAge>" not in line: 
             splitline = line.split('" ')
             for value in splitline:
-                print(value)
                 if "preferredAge=" in value:
                     value=value.split('"')
                     site.update(age = [value[1]])
@@ -353,9 +337,7 @@ while "</ArArModel>" not in line:
             sys.exit()
         while "</Parameters>" not in line: 
             splitline = line.split('" ')
-            print(line)
             for value in splitline:
-                print(value)
                 if "standardName=" in value:
                     value=value.split('"')
                     speci.update(stnd_name = [value[1]])
@@ -364,6 +346,7 @@ while "</ArArModel>" not in line:
                     doi=value[1].split("doi: ")
                     doi=doi[-1]
                     print("doi=",doi)
+                    if doi.endswith("."): doi=doi[-1]
                     speci.update(stnd_ref = [doi])
                 elif "standardMaterial=" in value:
                     value=value.split('"')
@@ -408,7 +391,7 @@ while "</ArArModel>" not in line:
                 else:
                     print("Unknown value string in <Parameters>: ",value)
             line = f.readline()
-            print(line)
+
             if "<Experiment " not in line:
                 print("Unexpected data file format. Experiment block expected.\nLine read:\n",line)
                 sys.exit()
@@ -427,34 +410,30 @@ while "</ArArModel>" not in line:
             line = f.readline()  # read "<StepsInAgePlateau>" line
             steps=getSteps("AgePlateau")
             exper.update(weighted_plateau_steps= steps)
-            print("stepsageplateau=",steps)
 
             line = f.readline()  # read "<StepsInTotalGasFusion>" line
             steps=getSteps("TotalGasFusion")
             exper.update(total_gas_fusion_steps= steps)
-            print("stepsfusion=",steps)
 
             line = f.readline()  # read "<StepsInNormalIsochron>" line
             steps=getSteps("NormalIsochron")
             exper.update(normal_isochron_steps= steps)
-            print("stepsnormal=",steps)
 
             line = f.readline()  # read "<StepsInInverseIsochron>" line
             steps=getSteps("InverseIsochron")
             exper.update(inverse_isochron_steps= steps)
-            print("stepsinverse=",steps)
 
             line = f.readline() #read "</Age>" line
 
             line = f.readline() #at Parameters level
         line = f.readline() #at Sample level
     line = f.readline() #at ArArModel level
-print("Contribution\n",cont)
-print("Sites\n",site)
-print("Samples\n",samp)
-print("Specimens\n",speci)
-print("Experiments\n",exper)
-print("Experiments\n",meas)
+#print("Contribution\n",cont)
+#print("Sites\n",site)
+#print("Samples\n",samp)
+#print("Specimens\n",speci)
+#print("Experiments\n",exper)
+#print("Measurements\n",meas)
 
 cont_info = pd.DataFrame(data=cont)
 site_info = pd.DataFrame(data=site)
@@ -478,7 +457,6 @@ f_sep.write(">>>>>>>>>>\n")
 f_sep.close()
 print("sep=",sep)
 command="cat sites.txt "+sep+" samples.txt "+sep+" specimens.txt "+sep+" experiments.txt "+sep+" measurements.txt > KArAr_upload_file_"+now_str+".txt"
-print("command=",command)
 os.system(command)
 command="rm contribution.txt sites.txt samples.txt specimens.txt experiments.txt measurements.txt " + sep
 os.system(command)
