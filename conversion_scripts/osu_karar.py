@@ -88,9 +88,14 @@ def experParser(line):
         elif "projectName=" in value:
             value=value.split('"')
             speci.update(project= [value[1]])
-#        elif "extractionMethod=" in value:
-#            value=value.split('"')
-#            speci.update(extraction_method)= [value[1]])
+        elif "extractionMethod=" in value:
+            value=value.split('"')
+            speci.update(extraction_method= [value[1]])
+        elif "sampleGrainSizeFraction=" in value:
+            value=value.split('"')
+            value=value[1].split('-')
+            speci.update(grain_size_small= [value[0]])
+            speci.update(grain_size_big= [value[1]])
         elif "massSpectrometer=" in value:
             value=value.split('"')
             meas_values.update(mass_spec= [value[1]])
@@ -302,6 +307,11 @@ while "</ArArModel>" not in line:
                     value=value.split('"')
                     doi=value[1].split("doi: ")
                     doi=doi[-1]
+                    if " issn: " in doi:
+                        doi=doi.split(" ")
+                        doi=doi[0]
+                    if doi.endswith("."): doi=doi[:-1] #remove osu xml errant "." at the end of doi
+                    doi=doi.strip()
                     print("doi=",doi)
                     site.update(citations= [doi])
                 elif "preferredAgeDescription=" in value:
@@ -343,8 +353,9 @@ while "</ArArModel>" not in line:
                     value=value.split('"')
                     doi=value[1].split("doi: ")
                     doi=doi[-1]
+                    if doi.endswith("."): doi=doi[:-1]
+                    doi=doi.strip()
                     print("doi=",doi)
-                    if doi.endswith("."): doi=doi[-1]
                     speci.update(stnd_ref = [doi])
                 elif "standardMaterial=" in value:
                     value=value.split('"')
