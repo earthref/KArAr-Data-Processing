@@ -90,12 +90,12 @@ def experParser(line):
             speci.update(project= [value[1]])
         elif "extractionMethod=" in value:
             value=value.split('"')
-            speci.update(extraction_method= [value[1]])
+            speci.update(extraction_type= [value[1]])
         elif "sampleGrainSizeFraction=" in value:
             value=value.split('"')
             value=value[1].split('-')
             speci.update(grain_size_small= [value[0]])
-            speci.update(grain_size_big= [value[1]])
+            speci.update(grain_size_large= [value[1]])
         elif "massSpectrometer=" in value:
             value=value.split('"')
             meas_values.update(mass_spec= [value[1]])
@@ -293,10 +293,10 @@ while "</ArArModel>" not in line:
                     # speci.update(age_one_sigma= [value[1]])
                 elif "preferredAgeSigmaInternal=" in value:
                     value=value.split('"')
-                    site.update(age_one_sigma_internal= [value[1]])
+                    site.update(age_internal_one_sigma_stderr= [value[1]])
                 elif "preferredAgeSigmaExternal=" in value:
                     value=value.split('"')
-                    site.update(age_one_sigma_external= [value[1]])
+                    site.update(age_external_one_sigma_stderr= [value[1]])
                 elif "preferredAgeType=" in value:
                     value=value.split('"')
                     site.update(age_method= [value[1]])
