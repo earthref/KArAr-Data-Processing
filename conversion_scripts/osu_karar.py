@@ -5,24 +5,18 @@ NAME
     osu_karar.py
 
 DESCRIPTION
+    Creates KArAr text files from OSU XML data files. All files in the directory should be OSU XML
+    files. The files will be sorted into sub-directories by the DOI of the paper it is 
+    associated with and then combined into one KArAr text file.
 
 SYNTAX
     osu_karar.py [command line options]
 
 OPTIONS
     -h  prints the help message and quits
-    -ID DIRECTORY: directory for input files, default = current directory
-    -WD DIRECTORY: directory for output files, default = current directory
-    -f  FILE: the OSU Ar/Ar XML data file
-        The file name flag may be ommited and just the file name used, if no other flags are present
-
-    -cite CITATION: specify the citation, default = This study 
-          Use "This study" unless you already have the DOI for the paper the dataset is associated 
-          with
 
 EXAMPLE
-    Command line for the example dataset:
-    osu_karar.py example.xml 
+    osu_karar.py  
 """
 
 import os
@@ -86,9 +80,16 @@ def experParser(line):
         elif "extractionMethod=" in value[0]:
             exper.update(extraction_type= [value[1]])
         elif "sampleGrainSizeFraction=" in value[0]:
-            value=value[1].split('-')
-            speci.update(grain_size_small= [value[0]])
-            speci.update(grain_size_large= [value[1]])
+            if "<" in value[1]:
+                value=value[1].replace("<","")
+                speci.update(grain_size_large= [value])
+            elif ">" in value[1]:
+                value=value[1].replace(">","")
+                speci.update(grain_size_small= [value])
+            else:
+                value=value[1].split('-')
+                speci.update(grain_size_small= [value[0]])
+                speci.update(grain_size_large= [value[1]])
         elif "massSpectrometer=" in value[0]:
             meas_values.update(mass_spec= [value[1]])
         elif "laboratory=" in value[0]:
@@ -216,12 +217,11 @@ def fileParse():
 
     global meas_values
 
-    
-
     f=open(file,"r")
     line = f.readline()
     print("line=",line)
     if "<ArArModel " not in line:
+        print("In file:",file)
         print("Unexpected data file format. Line:",line)
         sys.exit()
     
@@ -230,6 +230,7 @@ def fileParse():
         line = f.readline()
         print("line=",line)
         if "<Sample " not in line:
+            print("In file:",file)
             print("Unexpected data file format. Sample block expected.\nLine read:\n",line)
             sys.exit()
         while "</Sample>" not in line: 
@@ -261,6 +262,7 @@ def fileParse():
             line = f.readline()
             print("line=",line)
             if "<PreferredAge " not in line:
+                print("In file:",file)
                 print("Unexpected data file format. PreferredAge block expected.\nLine read:\n",line)
                 sys.exit()
             while "</PreferredAge>" not in line: 
@@ -312,12 +314,14 @@ def fileParse():
                 line = f.readline()
                 print("line=",line)
                 if "<ExperimentsIncluded>" not in line:
+                    print("In file:",file)
                     print("Unexpected data file format. ExperimentsIncluded block expected.\nLine read:\n",line)
                     sys.exit()
                 line = f.readline()
                 print("line=",line)
                 while "</ExperimentsIncluded>" not in line: 
                     if "<Experiment " not in line:
+                        print("In file:",file)
                         print("Unexpected data file format. Experiment block expected.\nLine read:\n",line)
                         sys.exit()
                     splitline = line.split('"')
@@ -336,6 +340,7 @@ def fileParse():
             line = f.readline()
             print("line=",line)
             if "<Parameters " not in line:
+                print("In file:",file)
                 print("Unexpected data file format. Parameters block expected.\nLine read:\n",line)
                 sys.exit()
             while "</Parameters>" not in line: 
@@ -398,6 +403,7 @@ def fileParse():
                 print("line=",line)
     
                 if "<Experiment " not in line:
+                    print("In file:",file)
                     print("Unexpected data file format. Experiment block expected.\nLine read:\n",line)
                     sys.exit()
                 else:
@@ -457,15 +463,7 @@ print("start")
 if '-h' in sys.argv:
     help(__name__)
     sys.exit()
-if '-ID' in sys.argv:
-    ind = sys.argv.index('-ID')
     input_dir = sys.argv[ind+1]
-if '-WD' in sys.argv:
-    ind=sys.argv.index('-WD')
-    output_dir = sys.argv[ind+1]
-else:
-    output_dir = './'
-
 
 meas_xml_karar={"measurementNumber" : "measurement",  "measurementDateTime" : "timestamp",  "temperature" : "temp",  "temperatureUnit" : "temp_unit",  "isolationDuration" : "isolation_duration",  "fraction40ArRadiogenic" : "fraction_40ar_radiogenic",  "fraction39ArPotassium" : "fraction_39ar_k",  "measuredAge" : "age",  "measuredAgeSigma" : "age_one_sigma",  "measuredKCaRatio" : "k_ca_ratio",  "measuredKCaRatioSigma" : "k_ca_ratio_one_sigma",  "mdfValue" : "mdf_value",  "mdfValueSigma" : "mdf_value_one_sigma",  "mdfLawApplied" : "mdf_law_applied",  "mdf40Ar36ArStandardRatio" : "mdf_40ar_36_standard_ratio",  "mdf40Ar36ArStandardRatioSigma" : "mdf_40ar_36ar_standard_ratio_one_sigma",  "intercept36Ar" : "intercept_36ar",  "intercept36ArSigma" : "intercept_36ar_one_sigma",  "intercept36ArRegressionType" : "intercept_36ar_regression_type",  "intercept37Ar" : "intercept_37ar",  "intercept37ArSigma" : "intercept_37ar_one_sigma",  "intercept37ArRegressionType" : "intercept_37ar_regression_type",  "intercept38Ar" : "intercept_38ar",  "intercept38ArSigma" : "intercept_38ar_one_sigma",  "intercept38ArRegressionType" : "intercept_38ar_regression_type",  "intercept39Ar" : "intercept_39ar",  "intercept39ArSigma" : "intercept_39ar_sigma",  "intercept39ArRegressionType" : "intercept_39ar_regression_type",  "intercept40Ar" : "intercept_40ar",  "intercept40ArSigma" : "intercept_40ar_sigma",  "intercept40ArRegressionType" : "intercept_40ar_regression_type",  "interceptUnit" : "intercept_unit",  "blank36Ar" : "blank_36ar",  "blank36ArSigma" : "blank_36ar_one_sigma",  "blank37Ar" : "blank_37ar",  "blank37ArSigma" : "blank_37ar_one_sigma",  "blank38Ar" : "blank_38ar",  "blank38ArSigma" : "blank_38ar_one_sigma",  "blank39Ar" : "blank_39ar",  "blank39ArSigma" : "blank_39ar_one_sigma",  "blank40Ar" : "blank_40ar",  "blank40ArSigma" : "blank_40ar_one_sigma",  "blankUnit" : "blank_unit",  "correctedTotal40Ar39ArRatio" : "corrected_total_40ar_39ar_ratio",  "correctedTotal40Ar39ArRatioSigma" : "corrected_total_40ar_39ar_ratio_one_sigma",  "correctedTotal37Ar39ArRatio" : "corrected_total_37ar_39ar_ratio",  "correctedTotal37Ar39ArRatioSigma" : "corrected_total_37ar_39ar_ratio_one_sigma",  "correctedTotal36Ar39ArRatio" : "corrected_total_36ar_39ar_ratio",  "correctedTotal36Ar39ArRatioSigma" : "corrected_total_36ar_39ar_ratio_one_sigma",  "corrected40ArRad39ArKRatio" : "corrected_40ar_rad_39ar_k_ratio",  "corrected40ArRad39ArKRatioSigma" : "corrected_40ar_rad_39ar_k_ratio_one_sigma",  "corrrected39ArK36ArAtmRatio" : "corrrected_39ar_k_36ar_atm_ratio",  "corrrected39ArK36ArAtmRatioSigma" : "corrrected_39ar_k_36ar_atm_ratio_one_sigma",  "corrrected40ArRadAtm36ArAtmRatio" : "corrrected_40ar_rad_atm_36ar_atm_ratio",  "corrrected40ArRadAtm36ArAtmRatioSigma" : "corrected_40ar_rad_atm_36ar_atm_ratio_one_sigma",  "corrrected39ArK40ArRadAtmRatio" : "corrected_39ar_k_40ar_rad_atm_ratio",  "corrrected39ArK40ArRadAtmRatioSigma" : "corrected_39ar_k_40ar_rad_atm_ratio_one_sigma",  "corrrected36ArAtm40ArRadAtmRatio" : "corrected_36ar_atm_40ar_rad_atm_ratio",  "corrrected36ArAtm40ArRadAtmRatioSigma" : "corrected_36ar_atm_40ar_rad_atm_ratio_one_sigma",  "corrCoefficient4036over3936" : "corr_coefficient_40_36_over_39_36",  "corrCoefficient3640over3940" : "corr_coefficient_36_40_over_39_40",  "corrected36ArAtmospheric" : "corrected_36ar_atmospheric",  "corrected36ArAtmosphericSigma" : "corrected_36ar_atmospheric_one_sigma",  "corrected36ArCosmogenic" : "corrected_36ar_cosmogenic",  "corrected36ArCosmogenicSigma" : "corrected_36ar_cosmogenic_one_sigma",  "corrected36ArCalcium" : "corrected_36ar_calcium",  "corrected36ArCalciumSigma" : "corrected_36ar_calcium_sigma",  "corrected36ArChlorine" : "corrected_36ar_chlorine",  "corrected36ArChlorineSigma" : "corrected_36ar_chlorine_one_sigma",  "corrected37ArCalcium" : "corrected_37ar_calcium",  "corrected37ArCalciumSigma" : "corrected_37ar_calcium_one_sigma",  "corrected38ArAtmospheric" : "corrected_38ar_atmospheric",  "corrected38ArAtmosphericSigma" : "corrected_38ar_atmospheric_one_sigma",  "corrected38ArCosmogenic" : "corrected_38ar_cosmogenic",  "corrected38ArCosmogenicSigma" : "corrected_38ar_cosmogenic_one_sigma",  "corrected38ArPotassium" : "corrected_38ar_potassium",  "corrected38ArPotassiumSigma" : "corrected_38ar_potassium_one_sigma",  "corrected38ArCalcium" : "corrected_38ar_calcium",  "corrected38ArCalciumSigma" : "corrected_38ar_calcium_one_sigma",  "corrected38ArChlorine" : "corrected_38ar_chlorine",  "corrected38ArChlorineSigma" : "corrected_38ar_chlorine_one_sigma",  "corrected39ArPotassium" : "corrected_39ar_potassium",  "corrected39ArPotassiumSigma" : "corrected_39ar_potassium_one_sigma",  "corrected39ArCalcium" : "corrected_39ar_calcium",  "corrected39ArCalciumSigma" : "corrected_39ar_calcium_one_sigma",  "corrected40ArRadiogenic" : "corrected_40ar_radiogenic",  "corrected40ArRadiogenicSigma" : "corrected_40ar_radiogenic_one_sigma",  "corrected40ArAtmospheric" : "corrected_40ar_atmospheric",  "corrected40ArAtmosphericSigma" : "corrected_40ar_atmospheric_one_sigma",  "corrected40ArCosmogenic" : "corrected_40ar_cosmogenic",  "corrected40ArCosmogenicSigma" : "corrected_40ar_cosmogenic_one_sigma",  "corrected40ArPotassium" : "corrected_40ar_potassium",  "corrected40ArPotassiumSigma" : "corrected_40ar_potassium_one_sigma"}
 
@@ -536,6 +534,9 @@ for dir in dir_names:
     file_names=os.listdir()
     print("file_names=", file_names)
     for file in file_names:
+        print("")
+        print("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX")
+        print("file_name=",file_name)
         fileParse()      
     print("Contribution\n",cont)
     print("Sites\n",site)
