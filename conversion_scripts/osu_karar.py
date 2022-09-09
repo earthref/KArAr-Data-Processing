@@ -54,7 +54,14 @@ def experParser(line):
     global speci
     global exper
     global meas_values
-    
+   
+    samp.update(result_quality="g")
+    speci.update(result_quality="g")
+#    exper.update(result_quality="g")  don't include for now
+    site.update(method_codes="GM-ARAR")
+    samp.update(method_codes="GM-ARAR")
+    speci.update(method_codes="GM-ARAR")
+
     splitline = line.split('" ')
     for phrase in splitline:
         value=phrase.split('"')
@@ -63,7 +70,28 @@ def experParser(line):
         elif "experimentType=" in value[0]:
             exper.update(experiment_type= [value[1]])
         elif "sampleMaterial=" in value[0]:
-            samp.update(lithologies= [value[1]])
+            if value[1] == "K Feldspar, Phonolite":
+                samp.update(lithologies= ["Phonolite"])
+            elif value[1] == "Biotite, Phonolite":
+                samp.update(lithologies= ["Phonolite"])
+            elif value[1] == "Biotite, Trachybasalt":
+                samp.update(lithologies= ["Trachybasalt"])
+            elif value[1] == "K Feldspar, Trachybasalt":
+                samp.update(lithologies= ["Trachybasalt"])
+            elif value[1] == "Plagioclase, Basaltic Lava":
+                samp.update(lithologies= ["Basaltic Lava"])
+            elif value[1] == "K Feldspar, Basalt":
+                samp.update(lithologies= ["Basalt"])
+            elif value[1] == "Plagioclase, Basalt":
+                samp.update(lithologies= ["Basalt"])
+            elif value[1] == "Amphibole, Basalt":
+                samp.update(lithologies= ["Basalt"])
+            elif value[1] == "Augite, Basalt":
+                samp.update(lithologies= ["Basalt"])
+#            elif value[1] == "":
+#                samp.update(lithologies= [""])
+            else:
+                samp.update(lithologies= [value[1]])
             print("Need to decide how to parse this into the samples and specimen tables. Put into sample.lithology for now") 
         elif "sampleMaterialType=" in value[0]:
             speci.update(material= [value[1]])
@@ -110,6 +138,14 @@ def experParser(line):
             exper.update(description= [value[1]])
         else:
            print("Unknown value string in <Experiment>: ",value)
+
+    speci.update(sample=samp["sample"])
+    if "mineral_name" not in speci.keys(): speci.update(mineral_name = ["Not Specified"])
+    if "weight" not in speci.keys(): speci.update(weight = ["0"])
+    if speci.get("weight") == "Floreana Island": # fix error in source
+        speci.update(weight = ["0"]) 
+        site.update(location = "Floreana Island")
+
     return()
 
 def irradParser(f,line):
@@ -117,21 +153,40 @@ def irradParser(f,line):
 
     splitline = line.split('" ')
     for phrase in splitline:
-        value=phrase.split('"')
-        if "irradiationName=" in value[0]:
-            exper.update(irrad_name= [value[1]])
-        elif "irradiationReactorName=" in value[0]:
-            exper.update(irrad_reactor_name= [value[1]])
-        elif "irradiationTotalDuration=" in value[0]:
-            exper.update(irrad_total_duration= [value[1]])
-        elif "irradiationTotalDuration=" in value[0]:
-            exper.update(irrad_total_duration= [value[1]])
-        elif 'irradiationEndDateTime' in phrase[0]:
-            split=phrase[1].split(':')
+        print("phrase=",phrase)
+        phrase=phrase.split('="')
+        print("phrase=",phrase)
+        key=phrase[0]
+        print("key=",key)
+        value=phrase[1]
+        print("value=",value)
+        if "<Irradiation irradiationName" in key:
+            key="irradiationName"
+            print("value=",value)
+            model_key=irrad_xml_karar[key]
+            exper[model_key]=value
+        elif "irradiationDescription" in key:
+            print("value=",value)
+            value=value[:-3]
+            print("value=",value)
+            print("exper desc=",exper["description"])
+            desc=str(exper["description"])
+            print("desc=",desc)
+            desc=desc[2:-2]
+            print("desc=",desc)
+            exper["description"]=[desc + "; Irradiation description:" + value]
+            print("exper desc=",exper["description"])
+        elif key == "irradiationEndDateTime":
+            split=value.split(':')
+            print("split=",split)
             value=split[0]+"-"+split[1]+"-"+split[2]+"T"+split[3]+":"+split[4]+":"+split[4]
             exper.update(irrad_end_timestamp= [value])
+            continue
         else:
-           print("Skipping value in <Irradiation>: ",value)
+            model_key=irrad_xml_karar[key]
+            print("value=",value)
+            print("model_key=",model_key)
+            exper[model_key]=value
            
     line=f.readline()
     if "<IrradiationSegments>" not in line:
@@ -246,8 +301,12 @@ def fileParse():
                     samp.update(igsn = [value[1]])
                 elif "longitude=" in value:
                     value=value.split('"')
-                    site.update(longitude = [value[1]])
-                    samp.update(longitude = [value[1]])
+                    if float(value[1]) < 0:
+                        site.update(longitude = [str(360+float(value[1]))])
+                        samp.update(longitude = [str(360+float(value[1]))])
+                    else:    
+                        site.update(longitude = [value[1]])
+                        samp.update(longitude = [value[1]])
                 elif "latitude=" in value:
                     value=value.split('"')
                     site.update(latitude = [value[1]])
@@ -279,10 +338,8 @@ def fileParse():
                     elif "preferredAgeSigma=" in value:
                         value=value.split('"')
                         site.update(age_one_sigma_stderr= [value[1]])
-    ## Why perferredAgeSigma not equal to either the internal sigma or external sigma
-    ## do we need to add columns for internal and external sigma on the site age? 
-                        # samp.update(age_one_sigma= [value[1]])
-                        # speci.update(age_one_sigma= [value[1]])
+                        samp.update(age_one_sigma_stderr= [value[1]])
+                        speci.update(age_one_sigma_stderr= [value[1]])
                     elif "preferredAgeSigmaInternal=" in value:
                         value=value.split('"')
                         site.update(age_internal_one_sigma_stderr= [value[1]])
@@ -299,7 +356,7 @@ def fileParse():
                         value=value.split('"')
                         doi=value[1].split("doi: ")
                         doi=doi[-1]
-                        if " issn: " in doi:
+                        if "issn: " in doi:
                             doi=doi.split(" ")
                             doi=doi[0]
                         if doi.endswith("."): doi=doi[:-1] #remove osu xml errant "." at the end of doi
@@ -326,16 +383,17 @@ def fileParse():
                         sys.exit()
                     splitline = line.split('"')
                     if "experimentIdentifier" in splitline[0]:
-                        if "experiments" in site.keys():
-                            site.update(experiments= [site['experiments'][0] + ":" + splitline[1]])
-                        else:
-                            site.update(experiments= [splitline[1]])
+                        site.update(experiments= [splitline[1]])
                     else:
                         print("Unknown string in <Experiment>: ",splitline)
                     line = f.readline() # at ExperimentsIncluded level
                     print("line=",line)
                 line = f.readline()   # at PreferredAge level
                 print("line=",line)
+
+            if "location" not in site.keys(): site.update(location = "Not Specified")
+            if "location_type" not in site.keys(): site.update(location_type = "Not Specified")
+            site.update(result_quality="g")
     
             line = f.readline()
             print("line=",line)
@@ -364,39 +422,33 @@ def fileParse():
                         value=value.split('"')
                         speci.update(stnd_age= [value[1]])
                         speci.update(stnd_age_unit= "Ma")
-                        print("Check OSU always use Ma")
                     elif "standardAgeSigma=" in value:
                         value=value.split('"')
                         speci.update(stnd_age_one_sigma= [value[1]])
-                        print("Need to check what sigma OSU uses")
                     elif "decayConstant40ArTotal=" in value:
                         value=value.split('"')
                         speci.update(stnd_decay_con_40ar_tot= [value[1]])
                     elif "decayConstant40ArTotalSigma=" in value:
                         value=value.split('"')
                         speci.update(stnd_decay_con_40ar_tot_one_sigma= [value[1]])
-                        print("Need to check what sigma OSU uses")
                     elif "decayConstant40ArBeta=" in value:
                         value=value.split('"')
                         speci.update(stnd_decay_con_40ar_beta= [value[1]])
                     elif "decayConstant40ArBetaSigma=" in value:
                         value=value.split('"')
                         speci.update(stnd_decay_con_40ar_beta_one_sigma= [value[1]])
-                        print("Need to check what sigma OSU uses")
                     elif "decayConstant40ArElectron=" in value:
                         value=value.split('"')
                         speci.update(stnd_decay_con_40ar_elect= [value[1]])
                     elif "decayConstant40ArElectronSigma=" in value:
                         value=value.split('"')
                         speci.update(stnd_decay_con_40ar_elect_one_sigma= [value[1]])
-                        print("Need to check what sigma OSU uses")
                     elif "jValue=" in value:
                         value=value.split('"')
                         speci.update(j_value= [value[1]])
                     elif "jValueSigma=" in value:
                         value=value.split('"')
                         speci.update(j_value_one_sigma= [value[1]])
-                        print("Need to check what sigma OSU uses")
                     else:
                         print("Unknown value string in <Parameters>: ",value)
                 line = f.readline()
@@ -474,6 +526,7 @@ for key in meas_xml_karar.keys():
 
 exper_xml_karar= {"weightedPlateau40Ar39ArRatio" : "weighted_plateau_40ar_39ar_ratio", "weightedPlateau40Ar39ArRatioSigma" : "weighted_plateau_40ar_39ar_ratio_sigma", "weightedPlateauAge" : "weighted_plateau_age", "weightedPlateauAgeSigma" : "weighted_plateau_age_sigma", "weightedPlateauAgeSigmaInternal" : "weighted_plateau_age_sigma_internal", "weightedPlateauAgeSigmaExternal" : "weighted_plateau_age_sigma_external", "weightedPlateauKCaRatio" : "weighted_plateau_k_ca_ratio", "weightedPlateauKCaRatioSigma" : "weighted_plateau_k_ca_ratio_sigma", "weightedPlateauMSWD" : "weighted_plateau_mswd", "weightedPlateauErrorMagnification" : "weighted_plateau_error_magnification", "weightedPlateauWidth" : "weighted_plateau_width", "weightedPlateauN" : "weighted_plateau_n", "totalGasFusion40Ar39ArRatio" : "total_gas_fusion_40ar_39ar_ratio", "totalGasFusion40Ar39ArRatioSigma" : "total_gas_fusion_40ar_39ar_ratio_sigma", "totalGasFusionAge" : "total_gas_fusion_age", "totalGasFusionAgeSigma" : "total_gas_fusion_age_sigma", "totalGasFusionAgeSigmaInternal" : "total_gas_fusion_age_sigma_internal", "totalGasFusionAgeSigmaExternal" : "total_gas_fusion_age_sigma_external", "totalGasFusionKCaRatio" : "total_gas_fusion_k_ca_ratio", "totalGasFusionKCaRatioSigma" : "total_gas_fusion_k_ca_ratio_sigma", "totalGasFusionN" : "total_gas_fusion_n", "normalIsochron40Ar39ArRatio" : "normal_isochron_40ar_39ar_ratio", "normalIsochron40Ar39ArRatioSigma" : "normal_isochron_40ar_39ar_ratio_sigma", "normalIsochronAge" : "normal_isochron_age", "normalIsochronAgeSigma" : "normal_isochron_age_sigma", "normalIsochronAgeSigmaInternal" : "normal_isochron_age_sigma_internal", "normalIsochronAgeSigmaExternal" : "normal_isochron_age_sigma_external", "normalIsochron40Ar36ArRatio" : "normal_isochron_40ar_36ar_ratio", "normalIsochron40Ar36ArRatioSigma" : "normal_isochron_40ar_36ar_ratio_sigma", "normalIsochronMSWD" : "normal_isochron_mswd", "normalIsochronErrorMagnification" : "normal_isochron_error_magnification", "normalIsochronConvergence" : "normal_isochron_convergence", "normalIsochronIterations" : "normal_isochron_iterations", "normalIsochronN" : "normal_isochron_n", "inverseIsochron40Ar39ArRatio" : "inverse_isochron_40ar_39ar_ratio", "inverseIsochron40Ar39ArRatioSigma" : "inverse_isochron_40ar_39ar_ratio_sigma", "inverseIsochronAge" : "inverse_isochron_age", "inverseIsochronAgeSigma" : "inverse_isochron_age_sigma", "inverseIsochronAgeSigmaInternal" : "inverse_isochron_age_sigma_internal", "inverseIsochronAgeSigmaExternal" : "inverse_isochron_age_sigma_external", "inverseIsochron40Ar36ArRatio" : "inverse_isochron_40ar_36ar_ratio", "inverseIsochron40Ar36ArRatioSigma" : "inverse_isochron_40ar_36ar_ratio_sigma", "inverseIsochronMSWD" : "inverse_isochron_mswd", "inverseIsochronErrorMagnification" : "inverse_isochron_error_magnification", "inverseIsochronConvergence" : "inverse_isochron_convergence", "inverseIsochronIterations" : "inverse_isochron_iterations", "inverseIsochronN" : "inverse_isochron_n"}
 
+irrad_xml_karar={"irradiationName" : "irrad_name", "irradiationReactorName" : "irrad_reactor_name", "irradiationTotalDuration" : "irrad_total_duration", "correction40Ar36ArAtmospheric" : "correction_40ar_36ar_atmospheric", "correction40Ar36ArAtmosphericSigma" : "correction_40ar_36ar_atmospheric_one_sigma", "correction40Ar36ArCosmogenic" : "correction_40ar_36ar_cosmogenic", "correction40Ar36ArCosmogenicSigma" : "correction_40ar_36ar_cosmogenic_one_sigma", "correction38Ar36ArAtmospheric" : "correction_38ar_36ar_atmospheric", "correction38Ar36ArAtmosphericSigma" : "correction_38ar_36ar_atmospheric_one_sigma", "correction38Ar36ArCosmogenic" : "correction_38ar_36ar_cosmogenic", "correction38Ar36ArCosmogenicSigma" : "correction_38ar_36ar_cosmogenic_one_sigma", "correction39Ar37ArCalcium" : "correction_39ar_37ar_calcium", "correction39Ar37ArCalciumSigma" : "correction_39ar_37ar_calcium_one_sigma", "correction38Ar37ArCalcium" : "correction_38ar_37ar_calcium", "correction38Ar37ArCalciumSigma" : "correction_38ar_37ar_calcium_one_sigma", "correction36Ar37ArCalcium" : "correction_36ar_37ar_calcium", "correction36Ar37ArCalciumSigma" : "correction_36ar_37ar_calcium_one_sigma", "correction40Ar39ArPotassium" : "correction_40ar_39ar_potassium", "correction40Ar39ArPotassiumSigma" : "correction_40ar_39ar_potassium_one_sigma", "correction38Ar39ArPotassium" : "correction_38ar_39ar_potassium", "correction38Ar39ArPotassiumSigma" : "correction_38ar_39ar_potassium_one_sigma", "chlorineProductionRatio36Ar38Ar" : "chlorine_production_ratio_36ar_38ar", "chlorineProductionRatio36Ar38ArSigma" : "chlorine_production_ratio_36ar_38ar_one_sigma", "correctionKCa" : "correction_k_ca", "correctionKCaSigma" : "correction_k_ca_one_sigma", "correctionKCl" : "correction_k_cl", "correctionKClSigma" : "correction_k_cl_one_sigma", "correctionCaCl" : "correction_ca_cl", "correctionCaClSigma" : "correction_ca_cl_one_sigma"}
 
 # move files with the same ref doi to the same dir for combining
 
@@ -562,8 +615,8 @@ for dir in dir_names:
     print("sep=",sep)
     command="cat sites.txt "+sep+" samples.txt "+sep+" specimens.txt "+sep+" experiments.txt "+sep+" measurements.txt > KArAr_upload_file_"+now_str+".txt"
     os.system(command)
-#    command="rm contribution.txt sites.txt samples.txt specimens.txt experiments.txt measurements.txt " + sep
-#    os.system(command)
+    command="rm contribution.txt sites.txt samples.txt specimens.txt experiments.txt measurements.txt " + sep
+    os.system(command)
 
     os.chdir("..")
 
