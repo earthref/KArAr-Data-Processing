@@ -5,15 +5,17 @@ NAME
     osu_karar.py
 
 DESCRIPTION
-    Creates KArAr text files from OSU XML data files. All files in the directory should be OSU XML
+    Creates a KArAr text file from OSU XML data files. All files in the directory should be OSU XML
     files. The files will be sorted into sub-directories by the DOI of the paper it is 
-    associated with and then combined into one KArAr text file.
+    associated with and then combined into one KArAr text file for uploading.
 
 SYNTAX
     osu_karar.py [command line options]
 
 OPTIONS
     -h  prints the help message and quits
+    -loc  set the location name. Default="Not Specified"
+    -loc_type  set the location type. Default="Not Specified"
 
 EXAMPLE
     osu_karar.py  
@@ -48,7 +50,7 @@ def getSteps(f,ageType):
     steps=steps[:-1]  # remove ending colon"
     return(steps)
 
-def experParser(line):
+def experParser(f,line):
     global cont
     global samp
     global speci
@@ -62,91 +64,111 @@ def experParser(line):
     samp.update(method_codes="GM-ARAR")
     speci.update(method_codes="GM-ARAR")
 
-    splitline = line.split('" ')
-    for phrase in splitline:
-        value=phrase.split('"')
-        if "experimentIdentifier=" in value[0]:
-            exper.update(experiment= [value[1]])
-        elif "experimentType=" in value[0]:
-            exper.update(experiment_type= [value[1]])
-        elif "sampleMaterial=" in value[0]:
-            if value[1] == "K Feldspar, Phonolite":
-                samp.update(lithologies= ["Phonolite"])
-            elif value[1] == "Biotite, Phonolite":
-                samp.update(lithologies= ["Phonolite"])
-            elif value[1] == "Biotite, Trachybasalt":
-                samp.update(lithologies= ["Trachybasalt"])
-            elif value[1] == "K Feldspar, Trachybasalt":
-                samp.update(lithologies= ["Trachybasalt"])
-            elif value[1] == "Plagioclase, Basaltic Lava":
-                samp.update(lithologies= ["Basaltic Lava"])
-            elif value[1] == "K Feldspar, Basalt":
-                samp.update(lithologies= ["Basalt"])
-            elif value[1] == "Plagioclase, Basalt":
-                samp.update(lithologies= ["Basalt"])
-            elif value[1] == "Amphibole, Basalt":
-                samp.update(lithologies= ["Basalt"])
-            elif value[1] == "Augite, Basalt":
-                samp.update(lithologies= ["Basalt"])
-#            elif value[1] == "":
-#                samp.update(lithologies= [""])
+    while "<Age " not in line:
+        splitline = line.split('" ')
+        for phrase in splitline:
+            value=phrase.split('"')
+            if "experimentIdentifier=" in value[0]:
+                exper.update(experiment= [value[1]])
+            elif "experimentType=" in value[0]:
+                exper.update(experiment_type= [value[1]])
+            elif "sampleMaterial=" in value[0]:
+                if value[1] == "K Feldspar, Phonolite":
+                    samp.update(lithologies= ["Phonolite"])
+                elif value[1] == "Biotite, Phonolite":
+                    samp.update(lithologies= ["Phonolite"])
+                elif value[1] == "Biotite, Trachybasalt":
+                    samp.update(lithologies= ["Trachybasalt"])
+                elif value[1] == "K Feldspar, Trachybasalt":
+                    samp.update(lithologies= ["Trachybasalt"])
+                elif value[1] == "Plagioclase, Basaltic Lava":
+                    samp.update(lithologies= ["Basaltic Lava"])
+                elif value[1] == "K Feldspar, Basalt":
+                    samp.update(lithologies= ["Basalt"])
+                elif value[1] == "Plagioclase, Basalt":
+                    samp.update(lithologies= ["Basalt"])
+                elif value[1] == "Amphibole, Basalt":
+                    samp.update(lithologies= ["Basalt"])
+                elif value[1] == "Augite, Basalt":
+                    samp.update(lithologies= ["Basalt"])
+    #            elif value[1] == "":
+    #                samp.update(lithologies= [""])
+                else:
+                    samp.update(lithologies= [value[1]])
+                print("Need to decide how to parse this into the samples and specimen tables. Put into sample.lithology for now") 
+            elif "sampleMaterialType=" in value[0]:
+                speci.update(material= [value[1]])
+            elif "mineralName=" in value[0]:
+                speci.update(mineral_name= [value[1]])
+            elif "sampleTreatment=" in value[0]:
+                speci.update(treatment= [value[1]])
+            elif "sampleWeight=" in value[0]:
+                speci.update(weight= [value[1]])
+            elif "igsn=" in value[0]:
+                speci.update(igsn= [value[1]])
+            elif "projectName=" in value[0]:
+                speci.update(project= [value[1]])
+            elif "extractionMethod=" in value[0]:
+                exper.update(extraction_type= [value[1]])
+            elif "sampleGrainSizeFraction=" in value[0]:
+                if "<" in value[1]:
+                    value=value[1].replace("<","")
+                    speci.update(grain_size_large= [value])
+                elif ">" in value[1]:
+                    value=value[1].replace(">","")
+                    speci.update(grain_size_small= [value])
+                elif "-" in value[1]:
+                    value=value[1].split('-')
+                    speci.update(grain_size_small= [value[0]])
+                    speci.update(grain_size_large= [value[1]])
+                else:
+                    speci.update(grain_size_small= value[1])
+                    speci.update(grain_size_large= value[1])
+            elif "massSpectrometer=" in value[0]:
+                meas_values.update(mass_spec= [value[1]])
+            elif "laboratory=" in value[0]:
+                cont.update(laboratory= [value[1]])
+            elif "instrumentName=" in value[0]:
+                meas_values.update(instrument_name= [value[1]])
+            elif "acquisitionSoftware=" in value[0]:
+                if "software_packages" in exper.keys():
+                    exper.update(software_packages= [exper['software_packages'][0] + ":" + value[1]])
+                else:
+                    exper.update(software_packages= [value[1]])
+            elif "dataReductionSoftware=" in value[0]:
+                if "software_packages" in exper.keys():
+                    exper.update(software_packages= [exper['software_packages'][0] + ":" + value[1]])
+                else:
+                    exper.update(software_packages= [value[1]])
+            elif "sampleDescription=" in value[0]:
+                exper.update(description= [value[1]])
             else:
-                samp.update(lithologies= [value[1]])
-            print("Need to decide how to parse this into the samples and specimen tables. Put into sample.lithology for now") 
-        elif "sampleMaterialType=" in value[0]:
-            speci.update(material= [value[1]])
-        elif "mineralName=" in value[0]:
-            speci.update(mineral_name= [value[1]])
-        elif "sampleTreatment=" in value[0]:
-            speci.update(treatment= [value[1]])
-        elif "sampleWeight=" in value[0]:
-            speci.update(weight= [value[1]])
-        elif "igsn=" in value[0]:
-            speci.update(igsn= [value[1]])
-        elif "projectName=" in value[0]:
-            speci.update(project= [value[1]])
-        elif "extractionMethod=" in value[0]:
-            exper.update(extraction_type= [value[1]])
-        elif "sampleGrainSizeFraction=" in value[0]:
-            if "<" in value[1]:
-                value=value[1].replace("<","")
-                speci.update(grain_size_large= [value])
-            elif ">" in value[1]:
-                value=value[1].replace(">","")
-                speci.update(grain_size_small= [value])
-            else:
-                value=value[1].split('-')
-                speci.update(grain_size_small= [value[0]])
-                speci.update(grain_size_large= [value[1]])
-        elif "massSpectrometer=" in value[0]:
-            meas_values.update(mass_spec= [value[1]])
-        elif "laboratory=" in value[0]:
-            cont.update(laboratory= [value[1]])
-        elif "instrumentName=" in value[0]:
-            meas_values.update(instrument_name= [value[1]])
-        elif "acquisitionSoftware=" in value[0]:
-            if "software_packages" in exper.keys():
-                exper.update(software_packages= [exper['software_packages'][0] + ":" + value[1]])
-            else:
-                exper.update(software_packages= [value[1]])
-        elif "dataReductionSoftware=" in value[0]:
-            if "software_packages" in exper.keys():
-                exper.update(software_packages= [exper['software_packages'][0] + ":" + value[1]])
-            else:
-                exper.update(software_packages= [value[1]])
-        elif "sampleDescription=" in value[0]:
-            exper.update(description= [value[1]])
-        else:
-           print("Unknown value string in <Experiment>: ",value)
-
-    speci.update(sample=samp["sample"])
-    if "mineral_name" not in speci.keys(): speci.update(mineral_name = ["Not Specified"])
-    if "weight" not in speci.keys(): speci.update(weight = ["0"])
-    if speci.get("weight") == "Floreana Island": # fix error in source
-        speci.update(weight = ["0"]) 
-        site.update(location = "Floreana Island")
-
-    return()
+               print("Unknown value string in <Experiment>: ",value)
+    
+        speci.update(sample=samp["sample"])
+        if "mineral_name" not in speci.keys(): speci.update(mineral_name = ["Not Specified"])
+        if "weight" not in speci.keys(): speci.update(weight = ["0"])
+        if speci.get("weight") == "Floreana Island": # fix error in source
+            speci.update(weight = ["0"]) 
+            site.update(location = "Floreana Island")
+        print("line before Irr:",line) 
+        line = f.readline()
+        print("Before Irradiation line=",line)
+        if "<Irradiation " in line:
+            irradParser(f,line)
+        line = f.readline()  # read </Irradiation>
+        print("After Irradiation line=",line)
+    
+        line = f.readline() # read first measurement
+        print("Before Measurement line=",line)
+        while "<Measurement " in line:
+            measParser(f,line)
+            line = f.readline()
+            print("line=",line)
+        
+        line = f.readline() # read next Experiment block or exit on reading Age block
+        print("In Experiments, line:",line)
+    return(line)
 
 def irradParser(f,line):
     global exper
@@ -169,13 +191,16 @@ def irradParser(f,line):
             print("value=",value)
             value=value[:-3]
             print("value=",value)
-            print("exper desc=",exper["description"])
-            desc=str(exper["description"])
-            print("desc=",desc)
-            desc=desc[2:-2]
-            print("desc=",desc)
-            exper["description"]=[desc + "; Irradiation description:" + value]
-            print("exper desc=",exper["description"])
+            if "description" in exper.keys():
+                desc=str(exper["description"])
+                print("desc=",desc)
+                desc=desc[2:-2]
+                print("desc=",desc)
+                exper["description"]=[desc + "; Irradiation description:" + value]
+                print("exper desc=",exper["description"])
+            else:
+                exper["description"]=["Irradiation description:" + value]
+
         elif key == "irradiationEndDateTime":
             split=value.split(':')
             print("split=",split)
@@ -250,8 +275,8 @@ def measParser(f,line):   # irradiationName in XML not used.
             model_key=meas_xml_karar[key]
             row[model_key]=value
         skip=False
-    if "blank_unit" not in row.keys(): row["blank_unit"] = "Not Specified"
-    if "intercept_unit" not in row.keys(): row["intercept_unit"] = "Not Specified"
+    if "blank_unit" not in row.keys(): row["blank_unit"] = blank_unit 
+    if "intercept_unit" not in row.keys(): row["intercept_unit"] = intercept_unit 
     tmp_df=pd.DataFrame.from_dict(row)
     frames=[meas,tmp_df]
     meas=pd.concat(frames)
@@ -272,6 +297,11 @@ def fileParse():
 
     global meas_values
 
+    site.update(location=loc_name)
+    site.update(location_type=loc_type)
+
+    print("YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY")
+    print("file=",file)
     f=open(file,"r")
     line = f.readline()
     print("line=",line)
@@ -295,7 +325,6 @@ def fileParse():
                     value=value.split('"')
                     site.update(site = [value[1]])
                     samp.update(sample = [value[1]])
-                    speci.update(specimen = [value[1]])
                 elif "igsn=" in value:
                     value=value.split('"')
                     samp.update(igsn = [value[1]])
@@ -376,14 +405,23 @@ def fileParse():
                     sys.exit()
                 line = f.readline()
                 print("line=",line)
+                if "experiments" in site:
+                    del site['experiments']
                 while "</ExperimentsIncluded>" not in line: 
                     if "<Experiment " not in line:
                         print("In file:",file)
-                        print("Unexpected data file format. Experiment block expected.\nLine read:\n",line)
+                        print("Unexpected data file format. '<Experiment experimentIdentifer=' line expeded.\nLine read:\n",line)
                         sys.exit()
                     splitline = line.split('"')
                     if "experimentIdentifier" in splitline[0]:
-                        site.update(experiments= [splitline[1]])
+                        if "experiments" in site:
+                            print("site['experiments']",site['experiments'][0])
+                            siteList=site["experiments"][0]+":"+splitline[1]
+                            print("siteList=",siteList)
+                            site.update(experiments = [siteList])
+                        else:
+                            site.update(experiments = [splitline[1]])
+                        speci.update(specimen = [splitline[1]])
                     else:
                         print("Unknown string in <Experiment>: ",splitline)
                     line = f.readline() # at ExperimentsIncluded level
@@ -456,26 +494,12 @@ def fileParse():
     
                 if "<Experiment " not in line:
                     print("In file:",file)
-                    print("Unexpected data file format. Experiment block expected.\nLine read:\n",line)
+                    print("Unexpected data file format. Experiment block expected.")
+                    print("Line read:\n",line)
                     sys.exit()
-                else:
-                    experParser(line)
-    
-                line = f.readline()
-                print("Before Irradiation line=",line)
-                if "<Irradiation " in line:
-                    irradParser(f,line)
-                line = f.readline()  # read </Irradiation>
-                print("After Irradiation line=",line)
 
-                line = f.readline() # read first measurement
-                print("Before Measurement line=",line)
-                while "<Measurement " in line:
-                    measParser(f,line)
-                    line = f.readline()
-                    print("line=",line)
-    
-                line = f.readline()
+                line=experParser(f,line)
+
                 print("Before ageParser line=",line)
                 
                 ageParser(line)  # put the Age paramater info into the experiments table
@@ -500,7 +524,6 @@ def fileParse():
     
                 line = f.readline() #at Parameters level
             line = f.readline() #at Sample level
-            cont_info=addRowToFrame(cont_info,cont)
             site_info=addRowToFrame(site_info,site)
             samp_info=addRowToFrame(samp_info,samp)
             speci_info=addRowToFrame(speci_info,speci)
@@ -515,8 +538,34 @@ print("start")
 if '-h' in sys.argv:
     help(__name__)
     sys.exit()
-    input_dir = sys.argv[ind+1]
 
+if '-loc' in sys.argv:
+    ind=sys.argv.index("-loc")
+    loc_name = sys.argv[ind+1]
+else:
+    loc_name = "Not Specified"
+
+if '-loc_type' in sys.argv:
+    ind=sys.argv.index("-loc_type")
+    loc_type = sys.argv[ind+1]
+else:
+    loc_type = "Not Specified"
+
+if '-blank_unit' in sys.argv:
+    ind=sys.argv.index("-blank_unit")
+    blank_unit = sys.argv[ind+1]
+else:
+    blank_unit = "Not Specified"
+
+if '-intercept_unit' in sys.argv:
+    ind=sys.argv.index("-intercept_unit")
+    intercept_unit = sys.argv[ind+1]
+else:
+    intercept_unit = "Not Specified"
+
+print("loc_name=",loc_name)
+print("loc_type=",loc_type)
+    
 meas_xml_karar={"measurementNumber" : "measurement",  "measurementDateTime" : "timestamp",  "temperature" : "temp",  "temperatureUnit" : "temp_unit",  "isolationDuration" : "isolation_duration",  "fraction40ArRadiogenic" : "fraction_40ar_radiogenic",  "fraction39ArPotassium" : "fraction_39ar_k",  "measuredAge" : "age",  "measuredAgeSigma" : "age_one_sigma",  "measuredKCaRatio" : "k_ca_ratio",  "measuredKCaRatioSigma" : "k_ca_ratio_one_sigma",  "mdfValue" : "mdf_value",  "mdfValueSigma" : "mdf_value_one_sigma",  "mdfLawApplied" : "mdf_law_applied",  "mdf40Ar36ArStandardRatio" : "mdf_40ar_36_standard_ratio",  "mdf40Ar36ArStandardRatioSigma" : "mdf_40ar_36ar_standard_ratio_one_sigma",  "intercept36Ar" : "intercept_36ar",  "intercept36ArSigma" : "intercept_36ar_one_sigma",  "intercept36ArRegressionType" : "intercept_36ar_regression_type",  "intercept37Ar" : "intercept_37ar",  "intercept37ArSigma" : "intercept_37ar_one_sigma",  "intercept37ArRegressionType" : "intercept_37ar_regression_type",  "intercept38Ar" : "intercept_38ar",  "intercept38ArSigma" : "intercept_38ar_one_sigma",  "intercept38ArRegressionType" : "intercept_38ar_regression_type",  "intercept39Ar" : "intercept_39ar",  "intercept39ArSigma" : "intercept_39ar_sigma",  "intercept39ArRegressionType" : "intercept_39ar_regression_type",  "intercept40Ar" : "intercept_40ar",  "intercept40ArSigma" : "intercept_40ar_sigma",  "intercept40ArRegressionType" : "intercept_40ar_regression_type",  "interceptUnit" : "intercept_unit",  "blank36Ar" : "blank_36ar",  "blank36ArSigma" : "blank_36ar_one_sigma",  "blank37Ar" : "blank_37ar",  "blank37ArSigma" : "blank_37ar_one_sigma",  "blank38Ar" : "blank_38ar",  "blank38ArSigma" : "blank_38ar_one_sigma",  "blank39Ar" : "blank_39ar",  "blank39ArSigma" : "blank_39ar_one_sigma",  "blank40Ar" : "blank_40ar",  "blank40ArSigma" : "blank_40ar_one_sigma",  "blankUnit" : "blank_unit",  "correctedTotal40Ar39ArRatio" : "corrected_total_40ar_39ar_ratio",  "correctedTotal40Ar39ArRatioSigma" : "corrected_total_40ar_39ar_ratio_one_sigma",  "correctedTotal37Ar39ArRatio" : "corrected_total_37ar_39ar_ratio",  "correctedTotal37Ar39ArRatioSigma" : "corrected_total_37ar_39ar_ratio_one_sigma",  "correctedTotal36Ar39ArRatio" : "corrected_total_36ar_39ar_ratio",  "correctedTotal36Ar39ArRatioSigma" : "corrected_total_36ar_39ar_ratio_one_sigma",  "corrected40ArRad39ArKRatio" : "corrected_40ar_rad_39ar_k_ratio",  "corrected40ArRad39ArKRatioSigma" : "corrected_40ar_rad_39ar_k_ratio_one_sigma",  "corrrected39ArK36ArAtmRatio" : "corrrected_39ar_k_36ar_atm_ratio",  "corrrected39ArK36ArAtmRatioSigma" : "corrrected_39ar_k_36ar_atm_ratio_one_sigma",  "corrrected40ArRadAtm36ArAtmRatio" : "corrrected_40ar_rad_atm_36ar_atm_ratio",  "corrrected40ArRadAtm36ArAtmRatioSigma" : "corrected_40ar_rad_atm_36ar_atm_ratio_one_sigma",  "corrrected39ArK40ArRadAtmRatio" : "corrected_39ar_k_40ar_rad_atm_ratio",  "corrrected39ArK40ArRadAtmRatioSigma" : "corrected_39ar_k_40ar_rad_atm_ratio_one_sigma",  "corrrected36ArAtm40ArRadAtmRatio" : "corrected_36ar_atm_40ar_rad_atm_ratio",  "corrrected36ArAtm40ArRadAtmRatioSigma" : "corrected_36ar_atm_40ar_rad_atm_ratio_one_sigma",  "corrCoefficient4036over3936" : "corr_coefficient_40_36_over_39_36",  "corrCoefficient3640over3940" : "corr_coefficient_36_40_over_39_40",  "corrected36ArAtmospheric" : "corrected_36ar_atmospheric",  "corrected36ArAtmosphericSigma" : "corrected_36ar_atmospheric_one_sigma",  "corrected36ArCosmogenic" : "corrected_36ar_cosmogenic",  "corrected36ArCosmogenicSigma" : "corrected_36ar_cosmogenic_one_sigma",  "corrected36ArCalcium" : "corrected_36ar_calcium",  "corrected36ArCalciumSigma" : "corrected_36ar_calcium_sigma",  "corrected36ArChlorine" : "corrected_36ar_chlorine",  "corrected36ArChlorineSigma" : "corrected_36ar_chlorine_one_sigma",  "corrected37ArCalcium" : "corrected_37ar_calcium",  "corrected37ArCalciumSigma" : "corrected_37ar_calcium_one_sigma",  "corrected38ArAtmospheric" : "corrected_38ar_atmospheric",  "corrected38ArAtmosphericSigma" : "corrected_38ar_atmospheric_one_sigma",  "corrected38ArCosmogenic" : "corrected_38ar_cosmogenic",  "corrected38ArCosmogenicSigma" : "corrected_38ar_cosmogenic_one_sigma",  "corrected38ArPotassium" : "corrected_38ar_potassium",  "corrected38ArPotassiumSigma" : "corrected_38ar_potassium_one_sigma",  "corrected38ArCalcium" : "corrected_38ar_calcium",  "corrected38ArCalciumSigma" : "corrected_38ar_calcium_one_sigma",  "corrected38ArChlorine" : "corrected_38ar_chlorine",  "corrected38ArChlorineSigma" : "corrected_38ar_chlorine_one_sigma",  "corrected39ArPotassium" : "corrected_39ar_potassium",  "corrected39ArPotassiumSigma" : "corrected_39ar_potassium_one_sigma",  "corrected39ArCalcium" : "corrected_39ar_calcium",  "corrected39ArCalciumSigma" : "corrected_39ar_calcium_one_sigma",  "corrected40ArRadiogenic" : "corrected_40ar_radiogenic",  "corrected40ArRadiogenicSigma" : "corrected_40ar_radiogenic_one_sigma",  "corrected40ArAtmospheric" : "corrected_40ar_atmospheric",  "corrected40ArAtmosphericSigma" : "corrected_40ar_atmospheric_one_sigma",  "corrected40ArCosmogenic" : "corrected_40ar_cosmogenic",  "corrected40ArCosmogenicSigma" : "corrected_40ar_cosmogenic_one_sigma",  "corrected40ArPotassium" : "corrected_40ar_potassium",  "corrected40ArPotassiumSigma" : "corrected_40ar_potassium_one_sigma"}
 
 meas_columns=[]
@@ -567,6 +616,7 @@ if ".DS_Store" in dir_names: dir_names.remove(".DS_Store") #remove Mac OS extra 
 for dir in dir_names:
 
     cont={}
+    loc={}
     site={}
     samp={}
     speci={}
@@ -582,6 +632,9 @@ for dir in dir_names:
     speci_info = pd.DataFrame()
     exper_info = pd.DataFrame()
 
+    
+#   cont_info=addRowToFrame(cont_info,cont) // contribution table not yet made
+
     print("dir=", dir)
     os.chdir(dir)
     file_names=os.listdir()
@@ -589,7 +642,7 @@ for dir in dir_names:
     for file in file_names:
         print("")
         print("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX")
-        print("file_name=",file_name)
+        print("file=",file)
         fileParse()      
     print("Contribution\n",cont)
     print("Sites\n",site)
