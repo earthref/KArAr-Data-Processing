@@ -336,7 +336,7 @@ def fileParse():
                     if float(value[1]) < 0:
                         samp.update(lon = [str(360+float(value[1]))])
                     else:    
-                        samp.update(longitude = [value[1]])
+                        samp.update(lon = [value[1]])
                 elif "latitude=" in value:
                     value=value.split('"')
                     samp.update(lat = [value[1]])
