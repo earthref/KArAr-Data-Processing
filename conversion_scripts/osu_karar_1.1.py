@@ -149,9 +149,9 @@ def experParser(f,line):
     
         speci.update(sample=samp["sample"])
         if "mineral_name" not in speci.keys(): speci.update(mineral_name = ["Not Specified"])
-        if "weight" not in speci.keys(): speci.update(weight = ["NaN"])
+        if "weight" not in speci.keys(): speci.update(weight = ["0.0"])
         if speci.get("weight") == "Floreana Island": # fix error in source data file
-            speci.update(weight = ["NaN"]) 
+            speci.update(weight = ["0.0"]) 
             samp.update(location = ["Floreana Island"])
         line = f.readline()
         if "<Irradiation " in line:
@@ -492,6 +492,13 @@ def fileParse():
                         meas_values.update(correction_40ar_36ar_atmospheric_one_sigma= [value[1]])
                     else:
                         print("Unknown value string in <Parameters>: ",value)
+ # Some files do not have decay constant values. Add here if missing
+                if "stnd_decay_con_40ar_beta" not in speci.keys():
+                    speci.update(stnd_decay_con_40ar_beta = ["0.000000000495"])
+                    speci.update(stnd_decay_con_40ar_beta_one_sigma = ["4.84981E-12"])
+                    speci.update(stnd_decay_con_40ar_elect = ["0.000000000058"])
+                    speci.update(stnd_decay_con_40ar_elect_one_sigma = ["8.5028E-13"])
+                    
                 line = f.readline()
                 print("line=",line)
     
