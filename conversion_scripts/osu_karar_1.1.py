@@ -296,6 +296,7 @@ def fileParse():
     global samp
     global speci
     global exper
+    global cont
 
     global meas_values
 
@@ -325,7 +326,6 @@ def fileParse():
             for value in splitline:
                 if "sampleID=" in value:
                     value=value.split('"')
-                    samp.update(site = [value[1]])
                     samp.update(sample = [value[1]])
                     speci.update(specimen= [value[1]])
                 elif "igsn=" in value:
@@ -388,11 +388,10 @@ def fileParse():
                             doi=doi[0]
                         if doi.endswith("."): doi=doi[:-1] #remove osu xml errant "." at the end of doi
                         doi=doi.strip()
-                        print("doi=",doi)
-                        samp.update(citations= [doi])
+                        print("doi reference=",doi)
+                        cont.update(reference= [doi])
                     elif "preferredAgeDescription=" in value:
                         value=value.split('"')
-#                        site_info.update("age_description"= value[1])
                     else:
                         print("Unknown value string in <PreferredAge>: ",value)
                 line = f.readline()
@@ -403,33 +402,20 @@ def fileParse():
                     sys.exit()
                 line = f.readline()
                 print("line=",line)
-#                if "experiments" in site:
-#                    del site['experiments']
                 while "</ExperimentsIncluded>" not in line: 
                     if "<Experiment " not in line:
                         print("In file:",file)
                         print("Unexpected data file format. '<Experiment experimentIdentifer=' line expeded.\nLine read:\n",line)
                         sys.exit()
                     splitline = line.split('"')
-#                    if "experimentIdentifier" in splitline[0]:
-#                        if "experiments" in site:
-#                            print("site['experiments']",site['experiments'][0])
-#                            siteList=site["experiments"][0]+":"+splitline[1]
-#                            print("siteList=",siteList)
-#                            site.update(experiments = [siteList])
-#                        else:
-#                            site.update(experiments = [splitline[1]])
-#                        speci.update(specimen = [splitline[1]])
-#                    else:
-#                        print("Unknown string in <Experiment>: ",splitline)
                     line = f.readline() # at ExperimentsIncluded level
                     print("line=",line)
                 line = f.readline()   # at PreferredAge level
                 print("line=",line)
 
-#            if "location_type" not in site.keys(): samp.update(location_type = "Not Specified")
             samp.update(result_quality="g")
-    
+            if "polarity" not in samp.keys():
+                samp.update(polarity="u")
             line = f.readline()
             print("line=",line)
             if "<Parameters " not in line:
@@ -572,6 +558,7 @@ def fileParse():
             line = f.readline()                         # Sample level
             samp_info=addRowToFrame(samp_info,samp)
         line = f.readline()                             # ArArModel level
+            
         f.close()
     return()  #fileParser
    
@@ -614,7 +601,6 @@ meas_xml_karar_1_1={"measurementNumber" : "measurement",  "measurementDateTime" 
 meas_xml_karar={"measurementNumber" : "measurement",  "measurementDateTime" : "timestamp",  "temperature" : "temp",  "temperatureUnit" : "temp_unit",  "isolationDuration" : "isolation_duration",  "fraction40ArRadiogenic" : "fraction_40ar_radiogenic",  "fraction39ArPotassium" : "fraction_39ar_k",  "measuredAge" : "age",  "measuredAgeSigma" : "age_one_sigma",  "measuredKCaRatio" : "k_ca_ratio",  "measuredKCaRatioSigma" : "k_ca_ratio_one_sigma",  "mdfValue" : "mdf_value",  "mdfValueSigma" : "mdf_value_one_sigma",  "mdfLawApplied" : "mdf_law_applied",  "mdf40Ar36ArStandardRatio" : "mdf_40ar_36_standard_ratio",  "mdf40Ar36ArStandardRatioSigma" : "mdf_40ar_36ar_standard_ratio_one_sigma",  "intercept36Ar" : "intercept_36ar",  "intercept36ArSigma" : "intercept_36ar_one_sigma",  "intercept36ArRegressionType" : "intercept_36ar_regression_type",  "intercept37Ar" : "intercept_37ar",  "intercept37ArSigma" : "intercept_37ar_one_sigma",  "intercept37ArRegressionType" : "intercept_37ar_regression_type",  "intercept38Ar" : "intercept_38ar",  "intercept38ArSigma" : "intercept_38ar_one_sigma",  "intercept38ArRegressionType" : "intercept_38ar_regression_type",  "intercept39Ar" : "intercept_39ar",  "intercept39ArSigma" : "intercept_39ar_sigma",  "intercept39ArRegressionType" : "intercept_39ar_regression_type",  "intercept40Ar" : "intercept_40ar",  "intercept40ArSigma" : "intercept_40ar_sigma",  "intercept40ArRegressionType" : "intercept_40ar_regression_type",  "interceptUnit" : "intercept_unit",  "blank36Ar" : "blank_36ar",  "blank36ArSigma" : "blank_36ar_one_sigma",  "blank37Ar" : "blank_37ar",  "blank37ArSigma" : "blank_37ar_one_sigma",  "blank38Ar" : "blank_38ar",  "blank38ArSigma" : "blank_38ar_one_sigma",  "blank39Ar" : "blank_39ar",  "blank39ArSigma" : "blank_39ar_one_sigma",  "blank40Ar" : "blank_40ar",  "blank40ArSigma" : "blank_40ar_one_sigma",  "blankUnit" : "blank_unit",  "correctedTotal40Ar39ArRatio" : "corrected_total_40ar_39ar_ratio",  "correctedTotal40Ar39ArRatioSigma" : "corrected_total_40ar_39ar_ratio_one_sigma",  "correctedTotal37Ar39ArRatio" : "corrected_total_37ar_39ar_ratio",  "correctedTotal37Ar39ArRatioSigma" : "corrected_total_37ar_39ar_ratio_one_sigma",  "correctedTotal36Ar39ArRatio" : "corrected_total_36ar_39ar_ratio",  "correctedTotal36Ar39ArRatioSigma" : "corrected_total_36ar_39ar_ratio_one_sigma",  "corrected40ArRad39ArKRatio" : "corrected_40ar_rad_39ar_k_ratio",  "corrected40ArRad39ArKRatioSigma" : "corrected_40ar_rad_39ar_k_ratio_one_sigma",  "corrrected39ArK36ArAtmRatio" : "corrrected_39ar_k_36ar_atm_ratio",  "corrrected39ArK36ArAtmRatioSigma" : "corrrected_39ar_k_36ar_atm_ratio_one_sigma",  "corrrected40ArRadAtm36ArAtmRatio" : "corrrected_40ar_rad_atm_36ar_atm_ratio",  "corrrected40ArRadAtm36ArAtmRatioSigma" : "corrected_40ar_rad_atm_36ar_atm_ratio_one_sigma",  "corrrected39ArK40ArRadAtmRatio" : "corrected_39ar_k_40ar_rad_atm_ratio",  "corrrected39ArK40ArRadAtmRatioSigma" : "corrected_39ar_k_40ar_rad_atm_ratio_one_sigma",  "corrrected36ArAtm40ArRadAtmRatio" : "corrected_36ar_atm_40ar_rad_atm_ratio",  "corrrected36ArAtm40ArRadAtmRatioSigma" : "corrected_36ar_atm_40ar_rad_atm_ratio_one_sigma",  "corrCoefficient4036over3936" : "corr_coefficient_40_36_over_39_36",  "corrCoefficient3640over3940" : "corr_coefficient_36_40_over_39_40",  "corrected36ArAtmospheric" : "corrected_36ar_atmospheric",  "corrected36ArAtmosphericSigma" : "corrected_36ar_atmospheric_one_sigma",  "corrected36ArCosmogenic" : "corrected_36ar_cosmogenic",  "corrected36ArCosmogenicSigma" : "corrected_36ar_cosmogenic_one_sigma",  "corrected36ArCalcium" : "corrected_36ar_calcium",  "corrected36ArCalciumSigma" : "corrected_36ar_calcium_sigma",  "corrected36ArChlorine" : "corrected_36ar_chlorine",  "corrected36ArChlorineSigma" : "corrected_36ar_chlorine_one_sigma",  "corrected37ArCalcium" : "corrected_37ar_calcium",  "corrected37ArCalciumSigma" : "corrected_37ar_calcium_one_sigma",  "corrected38ArAtmospheric" : "corrected_38ar_atmospheric",  "corrected38ArAtmosphericSigma" : "corrected_38ar_atmospheric_one_sigma",  "corrected38ArCosmogenic" : "corrected_38ar_cosmogenic",  "corrected38ArCosmogenicSigma" : "corrected_38ar_cosmogenic_one_sigma",  "corrected38ArPotassium" : "corrected_38ar_potassium",  "corrected38ArPotassiumSigma" : "corrected_38ar_potassium_one_sigma",  "corrected38ArCalcium" : "corrected_38ar_calcium",  "corrected38ArCalciumSigma" : "corrected_38ar_calcium_one_sigma",  "corrected38ArChlorine" : "corrected_38ar_chlorine",  "corrected38ArChlorineSigma" : "corrected_38ar_chlorine_one_sigma",  "corrected39ArPotassium" : "corrected_39ar_potassium",  "corrected39ArPotassiumSigma" : "corrected_39ar_potassium_one_sigma",  "corrected39ArCalcium" : "corrected_39ar_calcium",  "corrected39ArCalciumSigma" : "corrected_39ar_calcium_one_sigma",  "corrected40ArRadiogenic" : "corrected_40ar_radiogenic",  "corrected40ArRadiogenicSigma" : "corrected_40ar_radiogenic_one_sigma",  "corrected40ArAtmospheric" : "corrected_40ar_atmospheric",  "corrected40ArAtmosphericSigma" : "corrected_40ar_atmospheric_one_sigma",  "corrected40ArCosmogenic" : "corrected_40ar_cosmogenic",  "corrected40ArCosmogenicSigma" : "corrected_40ar_cosmogenic_one_sigma",  "corrected40ArPotassium" : "corrected_40ar_potassium",  "corrected40ArPotassiumSigma" : "corrected_40ar_potassium_one_sigma", "weightedPlateau40Ar39ArRatio" : "weighted_plateau_40ar_39ar_ratio", "weightedPlateau40Ar39ArRatioSigma" : "weighted_plateau_40ar_39ar_ratio_sigma", "weightedPlateauAge" : "weighted_plateau_age", "weightedPlateauAgeSigma" : "weighted_plateau_age_sigma", "weightedPlateauAgeSigmaInternal" : "weighted_plateau_age_sigma_internal", "weightedPlateauAgeSigmaExternal" : "weighted_plateau_age_sigma_external", "weightedPlateauKCaRatio" : "weighted_plateau_k_ca_ratio", "weightedPlateauKCaRatioSigma" : "weighted_plateau_k_ca_ratio_sigma", "weightedPlateauMSWD" : "weighted_plateau_mswd", "weightedPlateauErrorMagnification" : "weighted_plateau_error_magnification", "weightedPlateauWidth" : "weighted_plateau_width", "weightedPlateauN" : "weighted_plateau_n", "totalGasFusion40Ar39ArRatio" : "total_gas_fusion_40ar_39ar_ratio", "totalGasFusion40Ar39ArRatioSigma" : "total_gas_fusion_40ar_39ar_ratio_sigma", "totalGasFusionAge" : "total_gas_fusion_age", "totalGasFusionAgeSigma" : "total_gas_fusion_age_sigma", "totalGasFusionAgeSigmaInternal" : "total_gas_fusion_age_sigma_internal", "totalGasFusionAgeSigmaExternal" : "total_gas_fusion_age_sigma_external", "totalGasFusionKCaRatio" : "total_gas_fusion_k_ca_ratio", "totalGasFusionKCaRatioSigma" : "total_gas_fusion_k_ca_ratio_sigma", "totalGasFusionN" : "total_gas_fusion_n", "normalIsochron40Ar39ArRatio" : "normal_isochron_40ar_39ar_ratio", "normalIsochron40Ar39ArRatioSigma" : "normal_isochron_40ar_39ar_ratio_sigma", "normalIsochronAge" : "normal_isochron_age", "normalIsochronAgeSigma" : "normal_isochron_age_sigma", "normalIsochronAgeSigmaInternal" : "normal_isochron_age_sigma_internal", "normalIsochronAgeSigmaExternal" : "normal_isochron_age_sigma_external", "normalIsochron40Ar36ArRatio" : "normal_isochron_40ar_36ar_ratio", "normalIsochron40Ar36ArRatioSigma" : "normal_isochron_40ar_36ar_ratio_sigma", "normalIsochronMSWD" : "normal_isochron_mswd", "normalIsochronErrorMagnification" : "normal_isochron_error_magnification", "normalIsochronConvergence" : "normal_isochron_convergence", "normalIsochronIterations" : "normal_isochron_iterations", "normalIsochronN" : "normal_isochron_n", "inverseIsochron40Ar39ArRatio" : "inverse_isochron_40ar_39ar_ratio", "inverseIsochron40Ar39ArRatioSigma" : "inverse_isochron_40ar_39ar_ratio_sigma", "inverseIsochronAge" : "inverse_isochron_age", "inverseIsochronAgeSigma" : "inverse_isochron_age_sigma", "inverseIsochronAgeSigmaInternal" : "inverse_isochron_age_sigma_internal", "inverseIsochronAgeSigmaExternal" : "inverse_isochron_age_sigma_external", "inverseIsochron40Ar36ArRatio" : "inverse_isochron_40ar_36ar_ratio", "inverseIsochron40Ar36ArRatioSigma" : "inverse_isochron_40ar_36ar_ratio_sigma", "inverseIsochronMSWD" : "inverse_isochron_mswd", "inverseIsochronErrorMagnification" : "inverse_isochron_error_magnification", "inverseIsochronConvergence" : "inverse_isochron_convergence", "inverseIsochronIterations" : "inverse_isochron_iterations", "inverseIsochronN" : "inverse_isochron_n"}
 
 # Don't use these values in the new data model
-#ignored_values = ""
 ignored_values = "weighted_plateau_40ar_39ar_ratio weighted_plateau_40ar_39ar_ratio_sigma weighted_plateau_age weighted_plateau_age_sigma weighted_plateau_age_sigma_internal weighted_plateau_age_sigma_external weighted_plateau_k_ca_ratio weighted_plateau_k_ca_ratio_sigma weighted_plateau_mswd weighted_plateau_error_magnification weighted_plateau_width weighted_plateau_n total_gas_fusion_40ar_39ar_ratio total_gas_fusion_40ar_39ar_ratio_sigma total_gas_fusion_age total_gas_fusion_age_sigma total_gas_fusion_age_sigma_internal total_gas_fusion_age_sigma_external total_gas_fusion_k_ca_ratio total_gas_fusion_k_ca_ratio_sigma total_gas_fusion_n normal_isochron_40ar_39ar_ratio normal_isochron_40ar_39ar_ratio_sigma normal_isochron_age normal_isochron_age_sigma normal_isochron_age_sigma_internal normal_isochron_age_sigma_external normal_isochron_40ar_36ar_ratio normal_isochron_40ar_36ar_ratio_sigma normal_isochron_mswd normal_isochron_error_magnification normal_isochron_convergence normal_isochron_iterations normal_isochron_n inverse_isochron_40ar_39ar_ratio inverse_isochron_40ar_39ar_ratio_sigma inverse_isochron_age inverse_isochron_age_sigma inverse_isochron_age_sigma_internal inverse_isochron_age_sigma_external inverse_isochron_40ar_36ar_ratio inverse_isochron_40ar_36ar_ratio_sigma inverse_isochron_mswd inverse_isochron_error_magnification inverse_isochron_convergence inverse_isochron_iterations inverse_isochron_n"
 meas_columns=[]
 
@@ -665,18 +651,19 @@ dir_names=os.listdir()
 if ".DS_Store" in dir_names: dir_names.remove(".DS_Store") #remove Mac OS extra file
 for dir in dir_names:
 
-# These dictionaries are for storing info in a single row before adding them to the 
-# DataFrames tables. Some values are set once and then others changed before adding a new
-# row to the table.
+#   These dictionaries are for storing info in a single row before adding them to the 
+#   DataFrames tables. Some values are set once and then others changed before adding a new
+#   row to the table.
+
     cont={}
     samp={}
     speci={}
     exper={}
 
-# for storing values for measurement table found in other xml tags
+#   for storing values for measurement table found in other xml tags
     meas_values={}  
 
-# These DataFrames are where the table data resides before written to file
+#   These DataFrames are where the table data resides before written to file
     cont_info = pd.DataFrame()
     samp_info = pd.DataFrame()
     speci_info = pd.DataFrame()
