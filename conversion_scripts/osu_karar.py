@@ -1,0 +1,1 @@
+osu_karar_1.1.py
