@@ -415,6 +415,7 @@ def fileParse():
                 print("In file:",file)
                 print("Unexpected data file format. Parameters block expected.\nLine read:\n",line)
                 sys.exit()
+            preferred_age_type="Not Specified"
             while "</Parameters>" not in line: 
                 splitline = line.split('" ')
                 for value in splitline:
