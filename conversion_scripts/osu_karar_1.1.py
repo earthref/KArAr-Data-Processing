@@ -694,7 +694,6 @@ for dir in dir_names:
     f_sep=open(sep,"w")
     f_sep.write(">>>>>>>>>>\n")
     f_sep.close()
-    print("sep=",sep)
     command="cat contribution.txt "+sep+" samples.txt "+sep+" specimens.txt "+sep+" experiments.txt "+sep+" measurements.txt > KArAr_upload_file_"+now_str+".txt"
     os.system(command)
     command="rm contribution.txt samples.txt specimens.txt experiments.txt measurements.txt " + sep
