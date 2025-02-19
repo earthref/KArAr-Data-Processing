@@ -47,7 +47,6 @@ def makeKArArFile():
     f_sep=open(sep,"w")
     f_sep.write(">>>>>>>>>>\n")
     f_sep.close()
-    print("sep=",sep)
     command="cat contribution.txt "+sep+" samples.txt "+sep+" specimens.txt "+sep+" experiments.txt "+sep+" measurements.txt > KArAr_upload_file_"+now_str+".txt"
     os.system(command)
     command="rm contribution.txt samples.txt specimens.txt experiments.txt measurements.txt " + sep
@@ -102,6 +101,31 @@ def main():
         meas["stnd_age_sigma"]=df["ReferenceAgeEr"]
         meas["stnd_ref"]=df["ReferenceSource"]
         meas["irradiation"]=df["Irrad"]
+        meas["ar36_ar39_corrected"]=df["Ar36_Over_Ar39"]
+        meas["ar36_ar39_corrected_sigma"]=df["Ar36_Over_Ar39_Er"]
+        # need to confirm these choices
+        meas["corrected_36ar_calcium"]=df["Fract_36Ar_Ca"]
+        meas["corrected_37ar_calcium"]=df["Fract_37Ar_Ca"]
+        meas["corrected_38ar_calcium"]=df["Fract_38Ar_Ca"]
+        meas["corrected_39ar_calcium"]=df["Fract_39Ar_Ca"]
+        #isotopic ratios
+        meas["corrected_total_36ar_39ar_ratio"]=df["Ar36_Over_Ar39"]
+        meas["corrected_total_36ar_39ar_ratio_sigma"]=df["Ar36_Over_Ar39_Er"]
+#        meas["corrected_40ar_rad_39ar_k_ratio"]=df[""]
+#        meas["corrected_40ar_rad_39ar_k_ratio_sigma"]=df[""]
+#        meas["corrrected_39ar_k_36ar_atm_ratio"]=df[""]
+#        meas["corrrected_39ar_k_36ar_atm_ratio_sigma"]=df[""]
+#        meas["corrrected_40ar_rad_atm_36ar_atm_ratio"]=df[""]
+#        meas["corrected_40ar_rad_atm_36ar_atm_ratio_sigma"]=df[""]
+#        meas["corrected_39ar_k_40ar_rad_atm_ratio"]=df[""]
+#        meas["corrected_39ar_k_40ar_rad_atm_ratio_sigma"]=df[""]
+#        meas["corrected_36ar_atm_40ar_rad_atm_ratio"]=df[""]
+#        meas["corrected_36ar_atm_40ar_rad_atm_ratio_sigma"]=df[""]
+#        meas["corr_coefficient_40_36_over_39_36"]=df[""]
+#        meas["corr_coefficient_36_40_over_39_40"]=df[""]
+#
+#       In MassSpec file not used - did not find in data model
+#        PctAr36Ca, Ar37_Over_Ar39	Ar37_Over_Ar39_Er
         print("meas=",meas)
         
     #   Go through the BGC data table row by row and create the KArAr tables
@@ -239,6 +263,10 @@ if __name__ == "__main__":
 #   What is ChemType?
 #   Are the 6 fit types in order Ar40_ Ar39-1_ Ar38_ Ar37_ Ar36_ Ar39_
 #   Is there a "C" for cubic fits? 
+#   --Above asked already----   
+#   Are the columns: Ar36_Over_Ar39	Ar36_Over_Ar39_Er -- etc. corrected?
+#   Does Age_Er_with_external_error include J error?
+#   Are age units in Ma
 
 #   Questions for Anthony
 #   Should we change the name from "standard" to "reference"?
@@ -246,7 +274,10 @@ if __name__ == "__main__":
 #   Correlation Coefficient ³⁶Ar⁴⁰Ar Over ³⁹Ar⁴⁰Ar
 #   We have instrument codes at the measurement and specimen levels. I moved the measurement level to the experiment level becaue an experiment should all be done with one instrument.
 #   
+#   
 #   Todo
 #   grab timestamp from History
 #   "Linear" and "Parabolic" for Regression Type controlled vocab
+#   Do we just have irradiation position? we are already doing Height (z) so what about x and y
+#     instead of j correction tables. We should do it this way. 
     
