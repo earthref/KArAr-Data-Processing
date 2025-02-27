@@ -304,6 +304,7 @@ def fileParse():
 
     samp.update(location=loc_name)
     samp.update(location_type=loc_type)
+    speci.update(is_flux_monitor="False")
 
     print("YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY")
     print("file=",file)
@@ -363,9 +364,12 @@ def fileParse():
                         value=value.split('"')
                         speci.update(age = [value[1]])
                         speci.update(age_unit = "Ma") 
+                        exper.update(age = [value[1]])
+                        exper.update(age_unit = "Ma") 
                     elif "preferredAgeSigma=" in value:
                         value=value.split('"')
                         speci.update(age_sigma_analytical= [value[1]])
+                        exper.update(age_sigma_analytical= [value[1]])
                     elif "preferredAgeSigmaInternal=" in value:
                         value=value.split('"')
                         speci.update(age_sigma_internal= [value[1]])
@@ -447,19 +451,22 @@ def fileParse():
                         speci.update(stnd_age_sigma= [value[1]])
                     elif "decayConstant40ArTotal=" in value:
                         value=value.split('"')
-                        speci.update(stnd_decay_con_40ar_tot= [value[1]])
+                        speci.update(stnd_decay_con_40k_tot= [value[1]])
                     elif "decayConstant40ArTotalSigma=" in value:
                         value=value.split('"')
-                        speci.update(stnd_decay_con_40ar_tot_sigma= [value[1]])
+                        speci.update(stnd_decay_con_40k_tot_sigma= [value[1]])
+                    elif "decayConstant40ArBeta=" in value:
+                        value=value.split('"')
+#                        speci.update(stnd_decay_con_40k_beta= [value[1]])
                     elif "decayConstant40ArBetaSigma=" in value:
                         value=value.split('"')
-#                        speci.update(stnd_decay_con_40ar_beta_sigma= [value[1]])
+#                        speci.update(stnd_decay_con_40k_beta_sigma= [value[1]])
                     elif "decayConstant40ArElectron=" in value:
                         value=value.split('"')
-#                        speci.update(stnd_decay_con_40ar_elect= [value[1]])
+#                        speci.update(stnd_decay_con_40k_elect= [value[1]])
                     elif "decayConstant40ArElectronSigma=" in value:
                         value=value.split('"')
-#                        speci.update(stnd_decay_con_40ar_elect_sigma= [value[1]])
+#                        speci.update(stnd_decay_con_40k_elect_sigma= [value[1]])
                     elif "jValue=" in value:
                         value=value.split('"')
                         speci.update(j_value= [value[1]])
