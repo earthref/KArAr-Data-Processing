@@ -2,11 +2,11 @@
 
 """
 NAME
-    massspec_karar_1.1.py
+    massspec_karar.py
 
 DESCRIPTION
     Creates a KArAr text file for data model 1.0 from the Mass Spec "Full raw data output" data files. 
-    All files in the directory the program is exicuted will be used to create the KArAr file.
+    All files in the directory where the program is exicuted will be used to create the KArAr file.
 
     Crete the MassSpec files from Mass Spec via menu item Analysis/Autoupdate…/Full raw data output.
 
@@ -272,6 +272,9 @@ def main():
             meas_row={
                 "measurement": df.loc[index, "Run_ID"],
                 "experiment": exper_id,
+                "age": df.loc[index, "Age"],
+                "age_sigma_analytical": df.loc[index, "Age_Er"],
+                "age_unit": "Ma",
                 "stnd_age": df.loc[index, "ReferenceAge"],
                 "stnd_age_sigma": df.loc[index, "ReferenceAgeEr"],
                 "stnd_age_unit": "Ma",
