@@ -125,6 +125,7 @@ def main():
         line=f.readline()
         print("line=",line)
         while "(40Ar/36Ar)atm" not in line:
+            print("line=",line)
             line=f.readline()
         ar40_36ar_atmospheric,ar40_36ar_atmospheric_sigma = getVals(line)
         line=f.readline()
@@ -190,8 +191,10 @@ def main():
             
             if prev_speci_id != speci_id: # If not a new specimen only add data to measurements table
                 exper_row={"experiment": exper_id}
-                exper_row.update({"software_packages": "MassSpec " + str(df.loc[index,"Version"])})
-
+                if "Version" in df.columns:
+                    exper_row.update({"software_packages": "MassSpec " + str(df.loc[index, "Version"])})
+                else:
+                    exper_row.update({"software_packages": "MassSpec"})
                
 # for adding to description
 #                if df.loc[index,""] != "":
@@ -200,7 +203,10 @@ def main():
 #                    else
 #                        speci_description = speci_description + ":MassSpec 'Irrad_hole_#' value is " + df.loc[index,"Irrad_hole_#"] 
 
-                material_name = df.loc[index,"Material"]
+                if "Material" in df.columns:
+                    material_name = df.loc[index,"Material"]
+                else:
+                    material_name = "Not Specified" 
                 if "sanidine" in material_name.lower():
                     material_name = "Sanidine"
                 elif "plagioclase" in material_name.lower():
@@ -339,20 +345,21 @@ def main():
 #                    "corr_coefficient_36_40_over_39_40": df.loc[index, ""]
 
 #               Process the "History" column here if needed
-            fit=df.loc[index,"Fit_Type"]
-            print("Fit_Type=",fit)
-            i=0
-            iso_type=["40","39","38","37","36","39"]
-            for char in list(fit):
-                print("char=",char)
-                column_name = "intercept_" + iso_type[i] + "ar_regression_type"
-                if char == "L": 
-                    meas_row[column_name] = "Linear"
-                elif char == "P": 
-                    meas_row[column_name] = "Parabolic"
-                elif char == "C": 
-                    meas_row[column_name] = "Cubic"
-                i+=1
+            if "Fit_Type" in df.columns:
+                fit=df.loc[index,"Fit_Type"]
+                print("Fit_Type=",fit)
+                i=0
+                iso_type=["40","39","38","37","36","39"]
+                for char in list(fit):
+                    print("char=",char)
+                    column_name = "intercept_" + iso_type[i] + "ar_regression_type"
+                    if char == "L": 
+                        meas_row[column_name] = "Linear"
+                    elif char == "P": 
+                        meas_row[column_name] = "Parabolic"
+                    elif char == "C": 
+                        meas_row[column_name] = "Cubic"
+                    i+=1
 
 #           XXX need to concat with prevous description from SampleNote - meas.loc[index, "description"]=df.loc[index, "Comment"]
             print("exper_row=",exper_row)
@@ -367,7 +374,6 @@ def main():
             samp.loc[len(samp)] = samp_row
             meas.loc[len(meas)] = meas_row
 
-            print("panda index=",i)
             prev_speci_id=speci_id   # end for loop for lines in file
 
             meas.loc[len(meas)] = meas_row
