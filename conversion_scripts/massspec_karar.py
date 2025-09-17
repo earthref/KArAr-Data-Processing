@@ -376,7 +376,6 @@ def main():
 
             prev_speci_id=speci_id   # end for loop for lines in file
 
-            meas.loc[len(meas)] = meas_row
             if run_id == "": 
                 print("End of step data")
                 break 
